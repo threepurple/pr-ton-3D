@@ -57,11 +57,11 @@ for(const side of [-1,1]){
 // Back power pack
 box(robot,dark,[0,1.72,-.38],[.62,.65,.24]);box(robot,lightPurple,[0,1.78,-.52],[.38,.4,.08]);for(let y of [1.62,1.78,1.94])box(robot,cyan,[0,y,-.57],[.22,.035,.025]);
 // Floor and luminous platform
-const floor=mesh(new THREE.CircleGeometry(7,80),mat(0x120b20,.2,.85),scene,[0,-.08,0],[-Math.PI/2,0,0]);const grid=new THREE.GridHelper(14,28,0x59318b,0x291b3d);grid.position.y=-.065;scene.add(grid);const platform=mesh(new THREE.TorusGeometry(1.15,.018,8,80),cyan,scene,[0,.015,0]);platform.rotation.x=Math.PI/2;const platform2=mesh(new THREE.TorusGeometry(1.4,.012,8,80),lightPurple,scene,[0,.018,0]);platform2.rotation.x=Math.PI/2;
-robot.position.y=.03;
-let spinning=true;document.querySelector('#spin').onclick=()=>{spinning=!spinning;document.querySelector('#spin').textContent=spinning?'⏸ Pausar':'▶ Girar'};
+const floor=mesh(new THREE.CircleGeometry(7,80),mat(0x120b20,.2,.85),scene,[0,0,0],[-Math.PI/2,0,0]);const grid=new THREE.GridHelper(14,28,0x59318b,0x291b3d);grid.position.y=.006;scene.add(grid);const platform=mesh(new THREE.TorusGeometry(1.15,.018,8,80),cyan,scene,[0,.015,0]);platform.rotation.x=Math.PI/2;const platform2=mesh(new THREE.TorusGeometry(1.4,.012,8,80),lightPurple,scene,[0,.018,0]);platform2.rotation.x=Math.PI/2;
+robot.position.y=.045;
+let spinning=false;document.querySelector('#spin').textContent='▶ Girar';document.querySelector('#spin').onclick=()=>{spinning=!spinning;document.querySelector('#spin').textContent=spinning?'⏸ Pausar':'▶ Girar'};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,2.4,8);controls.target.set(0,1.8,0);controls.update()};
 document.querySelector('#reset').onclick=()=>{camera.position.set(4.8,3.5,7.8);controls.target.set(0,1.8,0);controls.update();spinning=true;document.querySelector('#spin').textContent='⏸ Pausar'};
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(spinning)robot.rotation.y+=dt*.32;robot.position.y=.03+Math.sin(clock.elapsedTime*1.5)*.035;controls.update();renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(spinning)robot.rotation.y+=dt*.32;robot.position.y=.045;controls.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 </script></body></html>
