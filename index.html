@@ -2,112 +2,88 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#090611"><title>Próton 3D V2 | ThreePurple</title>
+<meta name="theme-color" content="#090611"><title>Próton 3D V3 | ThreePurple</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090611;color:#f7f0ff;font-family:system-ui,sans-serif}#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.top{position:fixed;z-index:2;top:max(16px,env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;pointer-events:none}.brand h1{font-size:clamp(22px,4vw,32px);letter-spacing:.1em;margin:0;text-shadow:0 3px 20px #000}.brand p{font-size:11px;letter-spacing:.16em;color:#d7baff;margin:5px 0;text-transform:uppercase}.tag{background:#180e2bcc;border:1px solid #a879e966;border-radius:30px;padding:8px 13px;font-size:10px;letter-spacing:.12em;color:#e4ccff;backdrop-filter:blur(10px)}.hint{position:fixed;bottom:88px;left:0;right:0;text-align:center;font-size:12px;color:#d8c9e9;text-shadow:0 2px 9px #000;pointer-events:none}.controls{position:fixed;z-index:2;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:9px;border:1px solid #ffffff22;border-radius:18px;background:#130c20dd;backdrop-filter:blur(15px)}button{border:1px solid #ffffff22;border-radius:12px;padding:11px 15px;background:#2b1a40;color:#fff;font-weight:650}button.primary{background:linear-gradient(135deg,#984be5,#54258e)}@media(max-width:430px){.tag{display:none}.controls{width:calc(100% - 24px);justify-content:center;gap:5px;padding:7px}button{padding:10px 12px;font-size:12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="stage"></div>
-<div class="top"><div class="brand"><h1>PRÓTON <span style="color:#c58cff">⚛</span></h1><p>Personagem original · ThreePurple</p></div><div class="tag">PRÓTON 3D · V2</div></div>
-<div class="hint">Arraste para olhar ao redor · Pinça para aproximar</div>
-<div class="controls"><button id="spin" class="primary">▶ Girar</button><button id="front">Frente</button><button id="reset">Reiniciar</button></div>
+<div id="stage"></div><div class="top"><div class="brand"><h1>PRÓTON <span style="color:#c58cff">⚛</span></h1><p>Personagem original · ThreePurple</p></div><div class="tag">PRÓTON 3D · V3 SCULPT</div></div>
+<div class="hint">Arraste para olhar ao redor · Pinça para aproximar</div><div class="controls"><button id="spin" class="primary">▶ Girar</button><button id="front">Frente</button><button id="reset">Reiniciar</button></div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-import {RoundedBoxGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x090611);scene.fog=new THREE.Fog(0x090611,12,25);
-const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(3.8,3.0,8.8);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#stage').appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.9,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=3.6;controls.maxDistance=12;controls.maxPolarAngle=Math.PI*.49;
-scene.add(new THREE.HemisphereLight(0xece3ff,0x171025,2.1));
-const key=new THREE.DirectionalLight(0xfff5ff,3.1);key.position.set(4,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
-const rim=new THREE.PointLight(0x9b42ff,38,12);rim.position.set(-3,3,-2);scene.add(rim);
-const cyanLight=new THREE.PointLight(0x45dcff,18,10);cyanLight.position.set(2,2,4);scene.add(cyanLight);
-const mat=(color,metalness=.25,roughness=.28,emissive=0)=>new THREE.MeshPhysicalMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.4:0,clearcoat:.8,clearcoatRoughness:.18});
-const purple=mat(0x6422b4,.42,.23),purple2=mat(0x913fe0,.35,.22),white=mat(0xe9e8f4,.22,.24),dark=mat(0x100e1b,.35,.22),black=mat(0x050711,.2,.18),silver=mat(0xaebbd0,.7,.2),cyan=mat(0x8df5ff,.25,.16,0x35dfff),glowPurple=mat(0xb66cff,.25,.18,0x8a24ff);
-const robot=new THREE.Group();scene.add(robot);
-function sphere(parent,m,p,s){const o=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),m);o.position.set(...p);o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function rounded(parent,m,p,s,r=.18){const o=new THREE.Mesh(new RoundedBoxGeometry(s[0],s[1],s[2],8,r),m);o.position.set(...p);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function link(parent,m,a,b,r1,r2=r1){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),32,1),m);mesh.position.copy(A.clone().add(B).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);sphere(parent,m,a,[r1,r1,r1]);sphere(parent,m,b,[r2,r2,r2]);return mesh}
-function tube(parent,m,pts,r){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,48,r,12,false),m);o.castShadow=true;parent.add(o);return o}
-function torus(parent,m,p,R,t,scale=[1,1,1]){const o=new THREE.Mesh(new THREE.TorusGeometry(R,t,16,72),m);o.position.set(...p);o.scale.set(...scale);o.castShadow=true;parent.add(o);return o}
-
-// Rounded, compact legs with continuous soft armor
-for(const x of [-.38,.38]){
- sphere(robot,dark,[x,.91,0],[.235,.22,.24]);
- sphere(robot,white,[x,.61,0],[.205,.39,.205]);
- sphere(robot,purple2,[x,.35,.015],[.225,.14,.23]);
- sphere(robot,white,[x,.20,.035],[.19,.12,.2]);
- sphere(robot,dark,[x,.105,.15],[.29,.14,.39]);
-}
-// Main body: broad smooth chest and soft lower waist
-sphere(robot,dark,[0,1.46,0],[.67,.61,.43]);
-sphere(robot,purple,[0,1.57,.015],[.66,.59,.47]);
-sphere(robot,purple2,[0,1.91,.035],[.48,.19,.39]);
-sphere(robot,white,[0,1.08,.035],[.49,.17,.37]);
-// Shoulder caps and arms, with rounded transitions
-const arms=[];
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090611);scene.fog=new THREE.Fog(0x090611,13,26);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(3.5,2.9,8.7);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#stage').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.95,0);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=3.8;controls.maxDistance=11;controls.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xece3ff,0x171025,2));
+const key=new THREE.DirectionalLight(0xfff5ff,3.4);key.position.set(4,7,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const rim=new THREE.PointLight(0x963cff,42,13);rim.position.set(-3,3,-2);scene.add(rim);const cyanLight=new THREE.PointLight(0x45dcff,15,10);cyanLight.position.set(2,2,4);scene.add(cyanLight);
+const material=(c,metal=.15,rough=.24,em=0)=>new THREE.MeshPhysicalMaterial({color:c,metalness:metal,roughness:rough,clearcoat:.9,clearcoatRoughness:.16,emissive:em,emissiveIntensity:em?1.5:0});
+const violet=material(0x5720a9,.3,.22),violetBright=material(0x862fe0,.25,.2),white=material(0xe7e5f1,.18,.25),whiteShade=material(0xbfc5d8,.35,.27),black=material(0x080914,.25,.19),joint=material(0x171322,.5,.24),silver=material(0xb8c6d9,.72,.2),cyan=material(0x9af7ff,.15,.16,0x3be8ff),neon=material(0xc276ff,.18,.16,0x942aff);
+const root=new THREE.Group();scene.add(root);
+function mesh(g,m,p=[0,0,0],parent=root){const o=new THREE.Mesh(g,m);o.position.set(...p);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function ellipsoid(parent,m,p,s){const o=mesh(new THREE.SphereGeometry(1,96,64),m,p,parent);o.scale.set(...s);return o}
+function smoothTube(parent,m,points,radii,segments=48,sides=24){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const frames=curve.computeFrenetFrames(segments,false),verts=[],norms=[],uv=[],idx=[];for(let i=0;i<=segments;i++){const t=i/segments,pt=curve.getPointAt(t),f=t*(radii.length-1),k=Math.min(radii.length-2,Math.floor(f)),rr=THREE.MathUtils.lerp(radii[k],radii[k+1],f-k);for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2,n=frames.normals[i].clone().multiplyScalar(Math.cos(a)).add(frames.binormals[i].clone().multiplyScalar(Math.sin(a)));const v=pt.clone().addScaledVector(n,rr);verts.push(v.x,v.y,v.z);norms.push(n.x,n.y,n.z);uv.push(j/sides,t);if(i<segments&&j<sides){const q=i*(sides+1)+j;idx.push(q,q+sides+1,q+1,q+1,q+sides+1,q+sides+2)}}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(norms,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);return mesh(geo,m,[0,0,0],parent)}
+function torus(parent,m,p,R,t,scale=[1,1,1],rot=[0,0,0]){const o=mesh(new THREE.TorusGeometry(R,t,24,96),m,p,parent);o.scale.set(...scale);o.rotation.set(...rot);return o}
+function roundedPanel(parent,m,p,size,r){const sh=new THREE.Shape();const w=size[0]/2,h=size[1]/2;sh.moveTo(-w+r,-h);sh.lineTo(w-r,-h);sh.quadraticCurveTo(w,-h,w,-h+r);sh.lineTo(w,h-r);sh.quadraticCurveTo(w,h,w-r,h);sh.lineTo(-w+r,h);sh.quadraticCurveTo(-w,h,-w,h-r);sh.lineTo(-w,-h+r);sh.quadraticCurveTo(-w,-h,-w+r,-h);const geo=new THREE.ExtrudeGeometry(sh,{depth:size[2],bevelEnabled:true,bevelSegments:8,steps:1,bevelSize:.025,bevelThickness:.025,curveSegments:20});geo.computeVertexNormals();return mesh(geo,m,p,parent)}
+function limb(parent,pts,rads,m){return smoothTube(parent,m,pts,rads,56,32)}
+// Torso is a continuous lathed shell, not stacked primitive blocks.
+const torsoProfile=[[.30,0],[.39,.07],[.48,.18],[.55,.38],[.58,.62],[.54,.84],[.43,1.03],[.29,1.12],[.0,1.14]].map(v=>new THREE.Vector2(v[0],v[1]));
+const torsoGeo=new THREE.LatheGeometry(torsoProfile,128);torsoGeo.computeVertexNormals();const torso=mesh(torsoGeo,violet,[0,1.17,0]);torso.scale.set(1.06,1.02,.78);
+ellipsoid(root,white,[0,1.22,.02],[.43,.16,.36]);
+// Smooth shoulder/upper arm transitions, one sculpted tapered tube per arm
+const armGroups=[];
 for(const side of [-1,1]){
- const arm=new THREE.Group();arm.position.set(side*.57,1.78,0);robot.add(arm);
- sphere(arm,white,[side*.08,0,0],[.29,.30,.29]);
- sphere(arm,purple2,[side*.16,-.06,.02],[.24,.23,.24]);
- link(arm,purple,[side*.17,-.16,.02],[side*.28,-.48,.04],.19,.16);
- sphere(arm,dark,[side*.28,-.52,.04],[.18,.18,.18]);
- link(arm,white,[side*.28,-.61,.04],[side*.34,-.91,.09],.145,.13);
- sphere(arm,purple2,[side*.34,-.99,.1],[.19,.18,.17]);
- // three soft metal fingers
- for(let j=-1;j<=1;j++)link(arm,silver,[side*.34+j*.075,-1.10,.16],[side*.34+j*.085,-1.22,.18],.038,.032);
- arms.push(arm);
+ const g=new THREE.Group();g.position.set(side*.48,1.91,0);root.add(g);
+ ellipsoid(g,white,[side*.04,.02,0],[.29,.31,.31]);
+ limb(g,[[side*.12,-.08,0],[side*.22,-.24,.02],[side*.30,-.43,.07],[side*.34,-.60,.10]],[.23,.205,.17,.15],violetBright);
+ ellipsoid(g,joint,[side*.34,-.62,.10],[.17,.17,.17]);
+ limb(g,[[side*.34,-.64,.10],[side*.38,-.80,.13],[side*.39,-.98,.16]],[.15,.145,.115],white);
+ ellipsoid(g,violetBright,[side*.39,-1.01,.16],[.16,.15,.15]);
+ // Three softly tapered fingers; thumb curves outward to form a friendly open hand
+ for(let f=-1;f<=1;f++){const x=side*.39+f*.065;limb(g,[[x,-1.10,.20],[x+f*.012,-1.17,.22],[x+f*.018,-1.23,.22]],[.043,.034,.023],silver)}
+ limb(g,[[side*.49,-1.04,.16],[side*.56,-1.08,.20],[side*.57,-1.15,.23]],[.055,.045,.025],silver);
+ armGroups.push(g);
 }
-// Chest centerpiece with a luminous atomic symbol
-sphere(robot,dark,[0,1.58,.443],[.31,.31,.075]);
-torus(robot,cyan,[0,1.58,.505],.23,.018,[1,.68,1]);
-torus(robot,cyan,[0,1.58,.51],.23,.018,[.68,1,1]);
-const orbit=new THREE.Mesh(new THREE.TorusGeometry(.23,.016,12,64),cyan);orbit.position.set(0,1.58,.51);orbit.rotation.z=.78;robot.add(orbit);
-sphere(robot,white,[0,1.58,.535],[.065,.065,.035]);
-
-// Neck and helmet-like head
-sphere(robot,dark,[0,2.17,0],[.24,.19,.24]);
-const head=new THREE.Group();head.position.set(0,2.82,0);robot.add(head);
-// Rounded white helmet shell, with purple crown cap
-sphere(head,white,[0,0,0],[.86,.76,.70]);
-sphere(head,purple,[0,.48,-.025],[.68,.34,.61]);
-rounded(head,purple2,[0,.57,.12],[.66,.16,.48],.075);
-// Large curved black face panel
-rounded(head,black,[0,-.055,.59],[1.34,.76,.16],.27);
-rounded(head,dark,[0,-.055,.675],[1.22,.65,.035],.23);
-// Eye arcs, friendly closed-eye smile
-tube(head,glowPurple,[[-.48,.02,.704],[-.39,.15,.714],[-.24,.17,.718],[-.10,.06,.714]],.035);
-tube(head,glowPurple,[[.10,.06,.714],[.24,.17,.718],[.39,.15,.714],[.48,.02,.704]],.035);
-tube(head,cyan,[[-.17,-.20,.715],[0,-.27,.722],[.17,-.20,.715]],.022);
-// Side ear discs and purple luminous rings
+// legs with continuous curved shins and sculpted boots
 for(const side of [-1,1]){
- sphere(head,dark,[side*.82,0,.02],[.22,.36,.32]);
- torus(head,glowPurple,[side*.91,0,.08],.245,.045,[.72,1,1]);
- sphere(head,purple2,[side*.93,0,.08],[.08,.18,.18]);
+ const x=side*.34;
+ ellipsoid(root,joint,[x,.91,0],[.24,.22,.25]);
+ limb(root,[[x,.91,0],[x,.73,.015],[x,.51,.035],[x,.34,.06]],[.205,.19,.16,.17],white);
+ ellipsoid(root,violetBright,[x,.31,.065],[.19,.13,.20]);
+ ellipsoid(root,whiteShade,[x,.20,.08],[.16,.095,.18]);
+ const boot=ellipsoid(root,black,[x,.105,.19],[.26,.13,.36]);boot.scale.set(.28,.14,.38);
+ torus(root,neon,[x,.19,.08],.14,.012,[1,.45,1]);
 }
-// Antenna
-link(head,silver,[0,.67,0],[0,.91,0],.045,.035);
-sphere(head,glowPurple,[0,1.01,0],[.14,.14,.14]);
-torus(head,glowPurple,[0,1.01,0],.20,.022,[1,1,.55]);
-
-// Small side vents and a soft neck collar
-torus(robot,purple2,[0,2.22,0],.22,.045,[1,.65,1]);
-for(const side of [-1,1])sphere(robot,cyan,[side*.52,1.49,.29],[.055,.07,.035]);
-
-// Studio floor and circular display plinth
-const floor=new THREE.Mesh(new THREE.CircleGeometry(9,96),mat(0x100a1c,.12,.82));floor.rotation.x=-Math.PI/2;floor.position.y=-.012;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(18,36,0x59318b,0x241833);grid.position.y=.002;scene.add(grid);
-const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.28,.10,96),mat(0x1d1230,.48,.3));plinth.position.y=.05;plinth.receiveShadow=true;plinth.castShadow=true;scene.add(plinth);
-torus(scene,cyan,[0,.105,0],1.15,.014);torus(scene,glowPurple,[0,.11,0],1.32,.012);
-
+// Head: continuous helmet shell with curved chin and crown
+const head=new THREE.Group();head.position.set(0,2.78,0);root.add(head);
+ellipsoid(head,white,[0,0,0],[.84,.76,.68]);
+ellipsoid(head,violet,[0,.49,-.02],[.68,.32,.58]);
+// Curved face panel sits inside the shell; bevel and high segment count soften the silhouette
+roundedPanel(head,black,[-.66,-.32,.455],[1.32,.73,.18],.24);
+roundedPanel(head,joint,[-.625,-.29,.54],[1.23,.64,.055],.22);
+// Face is an emissive digital expression with softly rounded eyes and a curved smile
+limb(head,[[-.43,.06,.606],[-.36,.19,.615],[-.22,.20,.62],[-.08,.08,.62]],[.045,.052,.052,.04],neon);
+limb(head,[[.08,.08,.62],[.22,.20,.62],[.36,.19,.615],[.43,.06,.606]],[.04,.052,.052,.045],neon);
+limb(head,[[-.17,-.20,.62],[0,-.28,.63],[.17,-.20,.62]],[.022,.027,.022],cyan);
+// Side audio pods integrated into the helmet
+for(const side of [-1,1]){ellipsoid(head,joint,[side*.79,0,0],[.19,.32,.30]);torus(head,neon,[side*.88,0,.015],.235,.045,[.72,1,1],[0,Math.PI/2,0]);ellipsoid(head,violetBright,[side*.91,0,.015],[.07,.16,.16])}
+// Antenna with a single curved stem and luminous orb
+limb(head,[[0,.66,0],[0,.80,0],[0,.94,0]],[.05,.04,.035],silver);ellipsoid(head,neon,[0,1.02,0],[.145,.145,.145]);torus(head,neon,[0,1.02,0],.20,.018,[1,1,.62]);
+// Chest atom badge with three elliptical orbital paths
+ellipsoid(root,black,[0,1.72,.43],[.30,.30,.075]);torus(root,cyan,[0,1.72,.50],.22,.018,[1,.65,1]);torus(root,cyan,[0,1.72,.505],.22,.018,[.65,1,1],[0,0,.9]);torus(root,cyan,[0,1.72,.51],.22,.018,[.72,1,1],[0,0,-.9]);ellipsoid(root,white,[0,1.72,.535],[.055,.055,.035]);
+// Small luminous chest accents
+for(const side of [-1,1])ellipsoid(root,cyan,[side*.48,1.55,.31],[.045,.065,.025]);
+// Display base and studio
+const floor=mesh(new THREE.CircleGeometry(9,128),material(0x100a1c,.1,.8),[0,-.02,0]);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
+const grid=new THREE.GridHelper(18,36,0x59318b,0x241833);grid.position.y=.001;scene.add(grid);
+const plinth=mesh(new THREE.CylinderGeometry(1.18,1.25,.10,128),material(0x1d1230,.45,.28),[0,.045,0]);plinth.receiveShadow=true;torus(scene,cyan,[0,.10,0],1.13,.012);torus(scene,neon,[0,.105,0],1.28,.012);
 let spinning=false;document.querySelector('#spin').onclick=()=>{spinning=!spinning;document.querySelector('#spin').textContent=spinning?'⏸ Pausar':'▶ Girar'};
-document.querySelector('#front').onclick=()=>{camera.position.set(0,2.65,9.4);controls.target.set(0,1.95,0);controls.update()};
-document.querySelector('#reset').onclick=()=>{camera.position.set(3.8,3,8.8);controls.target.set(0,1.9,0);controls.update();spinning=false;document.querySelector('#spin').textContent='▶ Girar'};
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(spinning)robot.rotation.y+=dt*.32;robot.position.y=.025+Math.sin(clock.elapsedTime*1.5)*.012;arms[0].rotation.z=Math.sin(clock.elapsedTime*1.4)*.025;arms[1].rotation.z=-Math.sin(clock.elapsedTime*1.4)*.025;controls.update();renderer.render(scene,camera)}animate();
+document.querySelector('#front').onclick=()=>{camera.position.set(0,2.65,9.3);controls.target.set(0,1.95,0);controls.update()};
+document.querySelector('#reset').onclick=()=>{camera.position.set(3.5,2.9,8.7);controls.target.set(0,1.95,0);controls.update();spinning=false;document.querySelector('#spin').textContent='▶ Girar'};
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(spinning)root.rotation.y+=dt*.28;root.position.y=.018+Math.sin(clock.elapsedTime*1.3)*.009;armGroups[0].rotation.z=Math.sin(clock.elapsedTime*1.4)*.018;armGroups[1].rotation.z=-Math.sin(clock.elapsedTime*1.4)*.018;controls.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 </script></body></html>
